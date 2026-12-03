@@ -86,7 +86,8 @@ public final class SchemaReader {
                     boolean auto = "YES".equalsIgnoreCase(safe(rs, "IS_AUTOINCREMENT"));
                     int pos = rs.getInt("ORDINAL_POSITION");
                     byPosition.put(pos > 0 ? pos : ++fallback,
-                            new Column(rs.getString("COLUMN_NAME"), type, size, scale, nullable, auto));
+                            new Column(rs.getString("COLUMN_NAME"), type, size, scale, nullable, auto,
+                                    safe(rs, "COLUMN_DEF")));
                 }
             }
             return new ArrayList<>(byPosition.values());

@@ -54,6 +54,44 @@ public final class ColumnAssert {
         return this;
     }
 
+    /** La columna tiene alguna expresión DEFAULT. */
+    public ColumnAssert hasDefaultValue() {
+        if (column.defaultValue() == null || column.defaultValue().isBlank()) {
+            fail("no tiene valor por defecto");
+        }
+        return this;
+    }
+
+    /**
+     * La expresión DEFAULT coincide con la esperada, ignorando mayúsculas, comillas simples y paréntesis
+     * externos (los motores reportan {@code 0}, {@code '0'} o {@code (0)} para lo mismo).
+     */
+    public ColumnAssert hasDefaultValue(String expected) {
+        hasDefaultValue();
+        if (!normalizeDefault(column.defaultValue()).equals(normalizeDefault(expected))) {
+            fail("tiene DEFAULT " + column.defaultValue() + ", se esperaba " + expected);
+        }
+        return this;
+    }
+
+    public ColumnAssert hasNoDefaultValue() {
+        if (column.defaultValue() != null && !column.defaultValue().isBlank()) {
+            fail("tiene DEFAULT " + column.defaultValue() + " y no se esperaba ninguno");
+        }
+        return this;
+    }
+
+    static String normalizeDefault(String value) {
+        String v = value.trim();
+        while (v.length() > 1 && v.startsWith("(") && v.endsWith(")")) {
+            v = v.substring(1, v.length() - 1).trim();
+        }
+        if (v.length() > 1 && v.startsWith("'") && v.endsWith("'")) {
+            v = v.substring(1, v.length() - 1);
+        }
+        return v.toUpperCase(java.util.Locale.ROOT);
+    }
+
     public TableAssert and() {
         return parent;
     }
