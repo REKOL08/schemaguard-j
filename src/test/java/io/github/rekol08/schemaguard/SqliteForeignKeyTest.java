@@ -55,6 +55,11 @@ class SqliteForeignKeyTest {
             Table b = SchemaReader.read(c).table("b").orElseThrow();
             assertEquals(1, b.foreignKeys().size());
             assertEquals(java.util.List.of("x", "y"), b.foreignKeys().get(0).columns());
+            assertThat(c).hasTable("b").hasCompositeForeignKey("a", "x", "y");
+            var e = assertThrows(SchemaAssertionError.class,
+                    () -> assertThat(c).hasTable("b").hasCompositeForeignKey("a", "y", "x"));
+            assertTrue(e.getMessage().contains("b[y, x] -> a"), e.getMessage());
+            assertThrows(IllegalArgumentException.class, () -> assertThat(c).hasTable("b").hasCompositeForeignKey("a"));
         }
     }
 }

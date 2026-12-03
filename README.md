@@ -52,6 +52,9 @@ void elEsquemaEsElEsperado() {
             .hasForeignKey("cliente_id", "clientes")
             .hasIndexOn("cliente_id")
         .and()
+        .hasTable("detalle")
+            .hasCompositeForeignKey("pedidos", "pedido_pais", "pedido_numero")   // FK de varias columnas
+        .and()
         .doesNotHaveTable("tabla_vieja");
 }
 
