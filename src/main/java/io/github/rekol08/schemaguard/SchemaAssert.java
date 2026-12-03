@@ -39,6 +39,11 @@ public final class SchemaAssert {
         return check(SchemaLint.unindexedForeignKeys(schema));
     }
 
+    /** Exige una columna (por ejemplo de auditoría) en todas las tablas, salvo las excluidas. */
+    public SchemaAssert everyTableHasColumn(String column, String... exceptTables) {
+        return check(SchemaLint.tablesMissingColumn(schema, column, List.of(exceptTables)));
+    }
+
     public SchemaAssert tableNamesMatch(String regex) {
         return check(SchemaLint.badTableNames(schema, Pattern.compile(regex)));
     }
