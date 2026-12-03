@@ -58,6 +58,23 @@ public final class TableAssert {
         return this;
     }
 
+    /**
+     * Llave foránea de varias columnas, en orden: {@code hasCompositeForeignKey("pedidos", "pais", "numero")}.
+     */
+    public TableAssert hasCompositeForeignKey(String referencedTable, String... columns) {
+        List<String> wanted = Arrays.asList(columns);
+        if (wanted.isEmpty()) {
+            throw new IllegalArgumentException("Indica al menos una columna");
+        }
+        boolean found = table.foreignKeys().stream().anyMatch(fk ->
+                fk.referencedTable().equalsIgnoreCase(referencedTable) && sameColumns(fk.columns(), wanted));
+        if (!found) {
+            throw new SchemaAssertionError("Se esperaba una llave foránea " + table.name() + wanted
+                    + " -> " + referencedTable + ". Llaves foráneas: " + describe(table.foreignKeys()));
+        }
+        return this;
+    }
+
     public TableAssert hasIndexOn(String... columns) {
         if (!table.isIndexedBy(Arrays.asList(columns))) {
             throw new SchemaAssertionError("La tabla '" + table.name() + "' no tiene un índice que empiece por "
