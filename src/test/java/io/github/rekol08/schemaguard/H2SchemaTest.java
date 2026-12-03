@@ -122,4 +122,16 @@ class H2SchemaTest {
         var e = assertThrows(SchemaAssertionError.class, () -> assertThat(conn).everyTableHasColumn("creado"));
         assertEquals(2, e.problems().size(), e.getMessage());
     }
+
+    @Test
+    void valoresPorDefecto() {
+        assertThat(conn).hasTable("clientes")
+                .hasColumn("saldo").hasDefaultValue().hasDefaultValue("0").and()
+                .hasColumn("email").hasNoDefaultValue();
+        assertThrows(SchemaAssertionError.class,
+                () -> assertThat(conn).hasTable("clientes").hasColumn("email").hasDefaultValue());
+        assertThrows(SchemaAssertionError.class,
+                () -> assertThat(conn).hasTable("clientes").hasColumn("saldo").hasDefaultValue("1"));
+        assertEquals("ABC", ColumnAssert.normalizeDefault("('abc')"));
+    }
 }

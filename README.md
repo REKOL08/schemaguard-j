@@ -45,6 +45,7 @@ void elEsquemaEsElEsperado() {
             .hasPrimaryKey("id")
             .hasColumn("cedula").ofType("varchar").withSize(10).isNotNull().and()
             .hasColumn("email").isNullable().and()
+            .hasColumn("saldo").hasDefaultValue("0").and()
             .hasUniqueIndexOn("cedula")
         .and()
         .hasTable("pedidos")
