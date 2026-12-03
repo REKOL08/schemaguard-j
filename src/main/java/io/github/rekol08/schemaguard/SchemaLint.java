@@ -40,6 +40,18 @@ public final class SchemaLint {
         return out;
     }
 
+    /** Tablas que no tienen la columna indicada, salvo las excluidas. */
+    public static List<String> tablesMissingColumn(Schema schema, String column, List<String> except) {
+        List<String> out = new ArrayList<>();
+        for (Table t : schema.tables()) {
+            boolean excluded = except.stream().anyMatch(e -> e.equalsIgnoreCase(t.name()));
+            if (!excluded && t.column(column).isEmpty()) {
+                out.add("La tabla '" + t.name() + "' no tiene la columna obligatoria '" + column + "'.");
+            }
+        }
+        return out;
+    }
+
     public static List<String> badTableNames(Schema schema, Pattern pattern) {
         List<String> out = new ArrayList<>();
         for (Table t : schema.tables()) {

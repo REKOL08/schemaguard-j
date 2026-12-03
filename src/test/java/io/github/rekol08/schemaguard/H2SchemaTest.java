@@ -115,4 +115,11 @@ class H2SchemaTest {
         assertThrows(SchemaAssertionError.class, a::everyTableHasPrimaryKey);
         assertThrows(SchemaAssertionError.class, () -> a.columnNamesMatch("^[a-z_]+$"));
     }
+
+    @Test
+    void columnaObligatoriaEnTodasLasTablas() {
+        assertThat(conn).everyTableHasColumn("id", "detalle");
+        var e = assertThrows(SchemaAssertionError.class, () -> assertThat(conn).everyTableHasColumn("creado"));
+        assertEquals(2, e.problems().size(), e.getMessage());
+    }
 }
