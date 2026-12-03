@@ -59,7 +59,8 @@ void buenasPracticas() {
     assertThat(dataSource)
         .everyTableHasPrimaryKey()
         .everyForeignKeyIsIndexed()      // PostgreSQL y SQLite NO crean índices para las FK
-        .tableNamesMatch(SchemaLint.SNAKE_CASE);
+        .tableNamesMatch(SchemaLint.SNAKE_CASE)
+        .everyTableHasColumn("creado_en", "flyway_schema_history");   // columna de auditoría obligatoria
     // o todo junto, reportando todos los problemas a la vez:
     assertThat(dataSource).followsConventions();
 }
